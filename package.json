@@ -1,0 +1,24 @@
+{
+  "name": "project-hand-coded-deep-dive",
+  "version": "1.0.0",
+  "description": "All code in this repository is written by hand, without AI. AI is used to explain concepts and review my answers. This repository exists for a deep dive into my projects, FarmDelve and Trend Portal.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Artemis3753/project-hand-coded-deep-dive.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/Artemis3753/project-hand-coded-deep-dive/issues"
+  },
+  "homepage": "https://github.com/Artemis3753/project-hand-coded-deep-dive#readme",
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}
