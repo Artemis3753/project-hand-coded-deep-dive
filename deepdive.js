@@ -3,21 +3,33 @@ import { Pool } from 'pg';
 const pool = new Pool({ connectionString: process.env.DEEPDIVE_URL });
 
 async function takeGold(player_id, cost) {
-    const result = await pool.query (
-        'SELECT gold from player WHERE player_id = $1',
-        [player_id],
-    );
-    const currGold = result.rows[0].gold;
+    const client = await pool.connect();
+    
+    try {
+        await client.query('BEGIN');
+        const result = await client.query(
+            'SELECT gold from player WHERE player_id = $1 FOR UPDATE',
+            [player_id],
+        );
+        const currGold = result.rows[0].gold;
 
-    if (currGold < cost) {
-        return false;
+        if (currGold < cost) {
+            await client.query('ROLLBACK');
+            return false;
         }
-    const newGold = currGold - cost;
-    await pool.query(
-        'UPDATE player SET gold = $1 WHERE player_id = $2',
-        [newGold, player_id]
-    );
-    return true;
+        const newGold = currGold - cost;
+        await client.query(
+            'UPDATE player SET gold = $1 WHERE player_id = $2',
+            [newGold, player_id]
+        );
+        await client.query('COMMIT');
+        return true;
+    } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+    } finally {
+        client.release();
+    }
 }
 
 // const ok = await takeGold(1, 30)
