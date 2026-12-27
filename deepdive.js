@@ -35,10 +35,55 @@ async function takeGold(player_id, cost) {
 // const ok = await takeGold(1, 30)
 // console.log(ok)
 
-const results = await Promise.all([
-    takeGold(1, 100),
-    takeGold(1, 100),
-]);
-console.log(results);
+// const results = await Promise.all([
+//     takeGold(1, 100),
+//     takeGold(1, 100),
+// ]);
+// console.log(results);
 
+const goldCost = 30;
+const materialCost = 1;
+const successRate = 50;
+
+async function upgradeGear(player_id) {
+    const client = await pool.connect();
+
+    try {
+        await client.query('BEGIN');
+        const result = await client.query(
+            'SELECT gold, material FROM player WHERE player_id = $1 FOR UPDATE',
+            [player_id],
+        );
+        const { gold, material } = result.rows[0];
+
+        if (gold < goldCost || material < materialCost) {
+            await client.query('ROLLBACK');
+            return 'not_enough';
+        }
+        await client.query(
+        'UPDATE player SET gold = gold - $1, material = material - $2 WHERE player_id = $3',
+        [goldCost, materialCost, player_id],
+        );
+
+        const isSuccess = Math.random() * 100 < successRate;
+        if (isSuccess) {
+            await client.query(
+                'UPDATE player SET upgrade_level = upgrade_level + 1 WHERE player_id = $1',
+                [player_id],
+            );
+        }
+        await client.query('COMMIT');
+        return isSuccess ? 'success' : 'failed';
+    } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+    }
+    finally {
+        client.release();
+    }
+}
+
+const result = await upgradeGear(1);
+console.log(result);
 await pool.end();
+
