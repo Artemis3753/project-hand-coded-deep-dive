@@ -45,7 +45,7 @@ const goldCost = 30;
 const materialCost = 1;
 const successRate = 50;
 
-async function upgradeGear(player_id) {
+export async function upgradeGear(player_id) {
     const client = await pool.connect();
 
     try {
@@ -54,11 +54,18 @@ async function upgradeGear(player_id) {
             'SELECT gold, material FROM player WHERE player_id = $1 FOR UPDATE',
             [player_id],
         );
+        if (result.rowCount === 0) {
+            const err = new Error('player_not_found');
+            err.status = 404;
+            throw err;
+        }
+        
         const { gold, material } = result.rows[0];
 
         if (gold < goldCost || material < materialCost) {
-            await client.query('ROLLBACK');
-            return 'not_enough';
+            const err = new Error('not_enough_resources');
+            err.status = 409;
+            throw err;
         }
         await client.query(
         'UPDATE player SET gold = gold - $1, material = material - $2 WHERE player_id = $3',
@@ -83,7 +90,4 @@ async function upgradeGear(player_id) {
     }
 }
 
-const result = await upgradeGear(1);
-console.log(result);
-await pool.end();
 
