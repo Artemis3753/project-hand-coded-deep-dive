@@ -78,6 +78,12 @@ export async function upgradeGear(player_id) {
                 'UPDATE player SET upgrade_level = upgrade_level + 1 WHERE player_id = $1',
                 [player_id],
             );
+        } else {
+            // 0단계는 내릴 곳이 없다. 조건이 없으면 CHECK에 걸려 차감까지 rollback된다.
+            await client.query(
+                'UPDATE player SET upgrade_level = upgrade_level - 1 WHERE player_id = $1 AND upgrade_level > 0',
+                [player_id],
+            );
         }
         await client.query('COMMIT');
         return isSuccess ? 'success' : 'failed';
