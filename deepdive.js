@@ -63,8 +63,9 @@ export async function upgradeGear(player_id) {
         const { gold, material } = result.rows[0];
 
         if (gold < goldCost || material < materialCost) {
-            await client.query('ROLLBACK');
-            return 'not_enough';
+            const err = new Error('not_enough_resources');
+            err.status = 409;
+            throw err;
         }
         await client.query(
         'UPDATE player SET gold = gold - $1, material = material - $2 WHERE player_id = $3',
