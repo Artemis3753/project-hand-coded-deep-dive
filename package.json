@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/Artemis3753/project-hand-coded-deep-dive#readme",
   "dependencies": {
+    "express": "^5.3.0",
     "pg": "^8.23.1"
   }
 }
